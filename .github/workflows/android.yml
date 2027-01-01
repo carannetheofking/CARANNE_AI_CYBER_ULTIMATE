@@ -1,50 +1,54 @@
-  - name: Verify Buildozer configuration
-  run: |
-    grep -n "build_tools_version" android_app/buildozer.spec
-    grep -R "38.0.0rc2" android_app .github || truename: Build CARANNE Android APK
+
+name: Build CARANNE Android APK
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - 'android_app/**'
-      - '.github/workflows/android.yml'
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-22.04
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - name: Set up Java
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git zip unzip autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev libncursesw5-dev \
-            libtinfo6 cmake libffi-dev libssl-dev
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Install Buildozer
-        run: |
+            git zip unzip \
+            autoconf automake libtool \
+            pkg-config zlib1g-dev \
+            libncurses5-dev libncursesw5-dev \
+            libtinfo6 cmake libffi-dev \
+            libssl-dev
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.33
 
+      - name: Verify configuration
+        run: |
+          pwd
+          grep -n "build_tools_version" android_app/buildozer.spec
+          grep -R "38.0.0rc2" android_app .github || true
+
       - name: Build APK
         working-directory: android_app
-        run: buildozer android debug
+        run: |
+          buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
