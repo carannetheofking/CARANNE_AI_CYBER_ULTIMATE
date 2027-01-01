@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+*.token
+venv/
+.venv/
+build/
+dist/
+*.apk
+*.aab
