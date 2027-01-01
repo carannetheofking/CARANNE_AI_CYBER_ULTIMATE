@@ -1,4 +1,7 @@
-name: Build CARANNE Android APK
+  - name: Verify Buildozer configuration
+  run: |
+    grep -n "build_tools_version" android_app/buildozer.spec
+    grep -R "38.0.0rc2" android_app .github || truename: Build CARANNE Android APK
 
 on:
   workflow_dispatch:
@@ -49,3 +52,4 @@ jobs:
           name: CARANNE-AI-CYBER-ULTIMATE-APK
           path: android_app/bin/*.apk
           if-no-files-found: error
+
